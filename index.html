@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>یک پیام ویژه برای تو</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&family=Lalezar&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg1: #fff1f2;
+      --bg2: #ffe4e6;
+      --primary: #e11d48;
+      --primary-dark: #9f1239;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --text: #1f2937;
+      --accent: #fda4af;
+    }
+
+    body.theme-night {
+      --bg1: #0f172a;
+      --bg2: #1e1b4b;
+      --primary: #f43f5e;
+      --primary-dark: #fb7185;
+      --card-bg: rgba(30, 41, 59, 0.92);
+      --text: #f8fafc;
+      --accent: #4c1d95;
+    }
+
+    body.theme-gold {
+      --bg1: #fffbeb;
+      --bg2: #fef3c7;
+      --primary: #d97706;
+      --primary-dark: #92400e;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --text: #292524;
+      --accent: #fcd34d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', sans-serif; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      transition: all 0.5s ease;
+    }
+
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      bottom: -30px;
+      font-size: 20px;
+      animation: floatUp linear infinite;
+      opacity: 0.75;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.8; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    h1 {
+      font-family: 'Lalezar', cursive;
+      font-size: 28px;
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; opacity: 0.9; }
+
+    input[type="text"], input[type="url"], textarea, select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(156, 163, 175, 0.4);
+      background: rgba(255, 255, 255, 0.85);
+      color: #111827;
+      font-size: 14px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.15);
+    }
+
+    textarea { min-height: 110px; resize: vertical; line-height: 1.7; }
+
+    .file-box {
+      border: 2px dashed var(--primary);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      background: rgba(225, 29, 72, 0.04);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .file-box:hover { background: rgba(225, 29, 72, 0.09); }
+    .file-box input { display: none; }
+    .file-name { font-size: 12px; margin-top: 6px; color: var(--primary); font-weight: 600; }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.3);
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn-secondary {
+      background: transparent;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      box-shadow: none;
+    }
+
+    .link-output {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid #10b981;
+      border-radius: 12px;
+    }
+
+    .link-output input {
+      font-size: 12px;
+      direction: ltr;
+      margin-bottom: 8px;
+    }
+
+    /* پاکت نامه */
+    .envelope-screen {
+      display: none;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .envelope {
+      width: 260px;
+      height: 170px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      margin: 0 auto 20px;
+      border-radius: 16px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      animation: pulse 2s infinite;
+    }
+
+    .wax-seal {
+      width: 68px;
+      height: 68px;
+      background: #fbbf24;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+      border: 3px solid #f59e0b;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* نمایش کارت نهایی */
+    .card-view {
+      display: none;
+      text-align: center;
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card-title {
+      font-family: 'Lalezar', cursive;
+      font-size: 32px;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+
+    .card-message {
+      font-size: 16px;
+      line-height: 2;
+      white-space: pre-wrap;
+      margin-bottom: 20px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .card-sender {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+
+    .forgive-box {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 15px;
+      position: relative;
+      min-height: 50px;
+    }
+
+    .btn-forgive {
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .yes-btn { background: #10b981; color: white; box-shadow: 0 6px 15px rgba(16,185,129,0.3); }
+    .no-btn { background: #9ca3af; color: white; position: relative; transition: 0.15s; }
+
+    .music-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,0,0,0.06);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="particles" id="particles"></div>
+
+  <div class="container">
+    <!-- پنل ساخت کارت (فقط وقتی لینک بدون #card باز شود نمایش داده می‌شود) -->
+    <div class="panel" id="builderPanel">
+      <h1>ساخت کارت معذرت‌خواهی</h1>
+
+      <div class="group">
+        <label>نام مخاطب (گیرنده):</label>
+        <input type="text" id="recipientInput" placeholder="مثلاً: عزیز دلم..." />
+      </div>
+
+      <div class="group">
+        <label>عنوان کارت:</label>
+        <input type="text" id="titleInput" value="مرا ببخش..." />
+      </div>
+
+      <div class="group">
+        <label>متن دلخواه معذرت‌خواهی:</label>
+        <textarea id="messageInput" placeholder="حرف دلت را اینجا بنویس...">از صمیم قلب متاسفم که ناراحتت کردم. تو برای من خیلی باارزشی و هیچ‌وقت نمی‌خوام باعث دلخوریت بشم. امیدوارم من رو ببخشی...</textarea>
+      </div>
+
+      <div class="group">
+        <label>امضا (نام فرستنده):</label>
+        <input type="text" id="senderInput" placeholder="مثلاً: کسی که خیلی دوستت داره" />
+      </div>
+
+      <div class="group">
+        <label>انتخاب تم و رنگ:</label>
+        <select id="themeSelect" onchange="changeTheme(this.value)">
+          <option value="rose">رز عاشقانه (صورتی و قرمز)</option>
+          <option value="night">شب پرستاره (سرمه‌ای تیره)</option>
+          <option value="gold">طلایی و گرم</option>
+        </select>
+      </div>
+
+      <div class="group">
+        <label>انتخاب آهنگ از خود گوشی (فایل صوتی):</label>
+        <label class="file-box" for="audioFileInput">
+          <div>🎵 برای انتخاب فایل آهنگ از گوشی اینجا بزنید</div>
+          <div class="file-name" id="selectedFileName">هیچ فایلی انتخاب نشده است</div>
+          <input type="file" id="audioFileInput" accept="audio/*" />
+        </label>
+      </div>
+
+      <div class="group">
+        <label>یا وارد کردن لینک مستقیم آهنگ (MP3) برای اشتراک‌گذاری در لینک:</label>
+        <input type="url" id="audioUrlInput" placeholder="https://example.com/song.mp3" dir="ltr" />
+      </div>
+
+      <button class="btn" onclick="previewCard()">👁️ پیش‌نمایش کارت و تست آهنگ</button>
+      <button class="btn btn-secondary" onclick="generateLink()">🔗 ساخت لینک اختصاصی (بدون نام سازنده)</button>
+
+      <div class="link-output" id="linkOutput">
+        <label style="color:#065f46;">لینک اختصاصی آماده شد (کپی کن و بفرست):</label>
+        <input type="text" id="generatedUrl" readonly />
+        <button class="btn" style="margin-top:0; padding:9px;" onclick="copyLink()">📋 کپی کردن لینک</button>
+      </div>
+    </div>
+
+    <!-- صفحه پاکت نامه لاک و مهر شده -->
+    <div class="envelope-screen" id="envelopeScreen" onclick="openCard()">
+      <div class="envelope">
+        <div class="wax-seal">💌</div>
+      </div>
+      <h2 id="envelopeRecipient" style="margin-bottom:8px; color:var(--primary);">یک نامه ویژه برای تو</h2>
+      <p style="font-size:14px; opacity:0.8;">برای باز کردن نامه و پخش موسیقی لمس کن</p>
+    </div>
+
+    <!-- نمایش نهایی کارت برای مخاطب -->
+    <div class="panel card-view" id="cardView">
+      <div class="music-bar" id="musicToggle" onclick="toggleMusic()" style="display:none;">
+        <span id="musicStatus">🔊 موسیقی در حال پخش</span>
+      </div>
+
+      <div class="card-title" id="displayTitle">مرا ببخش...</div>
+      <div class="card-message" id="displayMessage"></div>
+      <div class="card-sender" id="displaySender"></div>
+
+      <p style="font-size:14px; font-weight:600; margin-bottom:10px;">منو می‌بخشی؟</p>
+      <div class="forgive-box" id="forgiveBox">
+        <button class="btn-forgive yes-btn" onclick="forgiven()">آره بخشیدمت ❤️</button>
+        <button class="btn-forgive no-btn" id="noBtn" onmouseover="moveNoBtn()" onclick="moveNoBtn()">نه هنوز 😒</button>
+      </div>
+      <div id="forgiveResult" style="display:none; margin-top:16px; font-weight:700; color:#10b981; font-size:16px;">
+        💖 ممنونم که بخشیدیم! قول می‌دم جبران کنم.
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgAudio" loop></audio>
+
+  <script>
+    const audioEl = document.getElementById('bgAudio');
+    const audioFileInput = document.getElementById('audioFileInput');
+    let localAudioObjectUrl = null;
+    let cardData = null;
+
+    // انیمیشن قلب و گلبرگ در پس‌زمینه
+    function createParticles() {
+      const container = document.getElementById('particles');
+      const icons = ['🌸', '❤️', '✨', '🌷', '🤍'];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement('div');
+        el.className = 'particle';
+        el.textContent = icons[i % icons.length];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.animationDuration = (6 + Math.random() * 8) + 's';
+        el.style.animationDelay = (Math.random() * 5) + 's';
+        container.appendChild(el);
+      }
+    }
+    createParticles();
+
+    function changeTheme(theme) {
+      document.body.className = theme === 'rose' ? '' : 'theme-' + theme;
+    }
+
+    // انتخاب فایل آهنگ از گوشی
+    audioFileInput.addEventListener('change', function () {
+      const file = this.files[0];
+      if (file) {
+        document.getElementById('selectedFileName').textContent = '✅ انتخاب شد: ' + file.name;
+        if (localAudioObjectUrl) URL.revokeObjectURL(localAudioObjectUrl);
+        localAudioObjectUrl = URL.createObjectURL(file);
+        audioEl.src = localAudioObjectUrl;
+      }
+    });
+
+    function collectFormData() {
+      return {
+        r: document.getElementById('recipientInput').value.trim(),
+        t: document.getElementById('titleInput').value.trim() || 'مرا ببخش...',
+        m: document.getElementById('messageInput').value.trim(),
+        s: document.getElementById('senderInput').value.trim(),
+        th: document.getElementById('themeSelect').value,
+        a: document.getElementById('audioUrlInput').value.trim()
+      };
+    }
+
+    function encodeData(obj) {
+      const json = JSON.stringify(obj);
+      return btoa(unescape(encodeURIComponent(json)));
+    }
+
+    function decodeData(str) {
+      try {
+        const json = decodeURIComponent(escape(atob(str)));
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function generateLink() {
+      const data = collectFormData();
+      const encoded = encodeData(data);
+      const baseUrl = window.location.href.split('#')[0];
+      const finalUrl = baseUrl + '#card=' + encoded;
+
+      document.getElementById('generatedUrl').value = finalUrl;
+      document.getElementById('linkOutput').style.display = 'block';
+    }
+
+    function copyLink() {
+      const input = document.getElementById('generatedUrl');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(input.value);
+      alert('لینک اختصاصی کپی شد! حالا می‌تونی برای مخاطبت بفرستی.');
+    }
+
+    function previewCard() {
+      cardData = collectFormData();
+      if (localAudioObjectUrl) {
+        audioEl.src = localAudioObjectUrl;
+      } else if (cardData.a) {
+        audioEl.src = cardData.a;
+      }
+      showEnvelope(cardData);
+    }
+
+    function showEnvelope(data) {
+      changeTheme(data.th || 'rose');
+      document.getElementById('builderPanel').style.display = 'none';
+      document.getElementById('cardView').style.display = 'none';
+      document.getElementById('envelopeScreen').style.display = 'block';
+
+      if (data.r) {
+        document.getElementById('envelopeRecipient').textContent = 'یک نامه ویژه برای ' + data.r;
+      }
+    }
+
+    function openCard() {
+      document.getElementById('envelopeScreen').style.display = 'none';
+      document.getElementById('cardView').style.display = 'block';
+
+      document.getElementById('displayTitle').textContent = cardData.t;
+      document.getElementById('displayMessage').textContent = cardData.m;
+      document.getElementById('displaySender').textContent = cardData.s ? 'از طرف: ' + cardData.s : '';
+
+      if (audioEl.src) {
+        document.getElementById('musicToggle').style.display = 'inline-flex';
+        audioEl.play().catch(() => {
+          document.getElementById('musicStatus').textContent = '▶️ برای پخش موسیقی لمس کن';
+        });
+      }
+    }
+
+    function toggleMusic() {
+      if (audioEl.paused) {
+        audioEl.play();
+        document.getElementById('musicStatus').textContent = '🔊 موسیقی در حال پخش';
+      } else {
+        audioEl.pause();
+        document.getElementById('musicStatus').textContent = '🔇 موسیقی متوقف شد';
+      }
+    }
+
+    function moveNoBtn() {
+      const btn = document.getElementById('noBtn');
+      const x = (Math.random() - 0.5) * 160;
+      const y = (Math.random() - 0.5) * 90;
+      btn.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    function forgiven() {
+      document.getElementById('forgiveBox').style.display = 'none';
+      document.getElementById('forgiveResult').style.display = 'block';
+    }
+
+    // بررسی اینکه آیا صفحه با لینک کارت باز شده است یا خیر
+    window.addEventListener('DOMContentLoaded', () => {
+      const hash = window.location.hash;
+      if (hash && hash.startsWith('#card=')) {
+        const encoded = hash.replace('#card=', '');
+        const decoded = decodeData(encoded);
+        if (decoded) {
+          cardData = decoded;
+          if (cardData.a) {
+            audioEl.src = cardData.a;
+          }
+          // حذف کامل پنل ساخت از صفحه تا گیرنده متوجه نشود
+          const builder = document.getElementById('builderPanel');
+          if (builder) builder.remove();
+          showEnvelope(cardData);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
